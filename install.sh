@@ -36,7 +36,8 @@ main() {
 	if [ -z "$want" ] || [ "$want" != "${have%% *}" ]; then fail "the download is damaged, so nothing was installed. Try again"; fi
 
 	tar -xzf "$work/$file" -C "$work"
-	mkdir -p "$to"
+	if [ -d "$to/truvd" ]; then fail "a folder called truvd is in $to, so nothing was installed. Choose another folder with TRUVD_DIR"; fi
+	mkdir -p "$to" && [ -w "$to" ] || fail "you can't write to $to, so nothing was installed. Choose another folder with TRUVD_DIR"
 	# Moved into place, so a truvd that is running is not disturbed.
 	cp "$work/truvd" "$to/.truvd.new"
 	chmod 755 "$to/.truvd.new"
