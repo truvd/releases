@@ -1,0 +1,23 @@
+Truvd License
+
+Copyright (c) 2026 Truvd. All rights reserved.
+
+You may download, install and use Truvd for free, for personal work and inside
+a company, on as many computers as you like. This includes automated use, such
+as in build servers and containers.
+
+You may not, without written permission:
+
+- sell, rent or sublicense Truvd, or offer it to others as a service;
+- share changed copies of Truvd, or share it under another name;
+- take Truvd apart to learn how it works, except where the law allows it;
+- remove this license or the notices that come with it.
+
+What you make with Truvd is yours: your test plans, results and reports.
+
+Truvd contains the work of others. Their licenses are in
+THIRD_PARTY_LICENSES.txt and apply to those parts instead of this one.
+
+TRUVD IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+AS FAR AS THE LAW ALLOWS, ITS MAKERS ARE NOT LIABLE FOR ANY DAMAGE OR LOSS
+THAT COMES FROM USING IT.
