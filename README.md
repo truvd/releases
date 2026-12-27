@@ -18,6 +18,22 @@ irm https://raw.githubusercontent.com/truvd/releases/main/install.ps1 | iex
 
 You can also download it from [Releases](https://github.com/truvd/releases/releases). `checksums.txt` has the SHA-256 of every file.
 
+## Desktop app
+
+It is in testing, and has everything the command has.
+
+Mac: this downloads the app and opens it. Then drag Truvd to Applications.
+
+```sh
+curl -fL -o ~/Downloads/truvd.dmg https://github.com/truvd/releases/releases/latest/download/truvd-desktop-mac.dmg && open ~/Downloads/truvd.dmg
+```
+
+If you download it with a browser instead, your Mac blocks it the first time, because the app is not signed with Apple yet. Open System Settings, Privacy & Security, and choose Open Anyway.
+
+Windows: download [truvd-desktop-windows-amd64.zip](https://github.com/truvd/releases/releases/latest/download/truvd-desktop-windows-amd64.zip), unpack it and open `Truvd.exe`. If Windows warns about it, choose More info, then Run anyway.
+
+Linux: use `truvd open`, which shows the same app in your browser.
+
 ## Start
 
 ```sh
@@ -32,7 +48,7 @@ Browser steps and PDFs need a one-time download: `truvd browser install`. An age
 
 ## Remove
 
-Delete `~/.local/bin/truvd`, or `%LOCALAPPDATA%\Programs\truvd` on Windows. Your plans stay in the `truvd-plans` folder of each project.
+Delete `~/.local/bin/truvd`, or `%LOCALAPPDATA%\Programs\truvd` on Windows. For the desktop app, delete Truvd from Applications, or the folder you unpacked. Your plans stay in the `truvd-plans` folder of each project.
 
 ## Help
 
