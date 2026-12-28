@@ -1,10 +1,48 @@
 # Guide
 
-This takes you from nothing to a tested sign-up. [Reference](reference.md) lists everything a plan can contain.
+Truvd tests your app from a plan: a short YAML file that says what to do and what must come back. It can call your API, look in your database, use your pages in a browser and run commands. Then it shows what every step sent and got.
+
+This guide takes you from installing it to a tested sign-up. [Examples](examples.md) has whole plans to copy, and the [reference](reference.md) has every word.
+
+## Install
+
+Truvd is one program. On Mac and Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/truvd/releases/main/install.sh | sh
+```
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/truvd/releases/main/install.ps1 | iex
+```
+
+Then open a new terminal and check it:
+
+```sh
+truvd --version
+```
+
+If your terminal does not find it, add the line that the installer printed to `~/.zshrc` or `~/.bashrc`.
+
+To update later, run the same install command again. For browser steps and PDFs, also run this once:
+
+```sh
+truvd browser install
+```
+
+### Desktop app
+
+If you prefer an app with its own window, it has everything the command has. It is in testing and not signed yet, so your computer warns you the first time.
+
+- **Mac:** download [Truvd for Mac](https://github.com/truvd/releases/releases/latest/download/truvd-desktop-mac.dmg), drag Truvd to Applications and open it. Then choose Open Anyway in System Settings, Privacy & Security.
+- **Windows:** download [Truvd for Windows](https://github.com/truvd/releases/releases/latest/download/truvd-desktop-windows-amd64.zip), unpack it and open `Truvd.exe`. If Windows warns, choose More info, then Run anyway.
+- **Linux:** use `truvd open`, which shows the same app in your browser.
 
 ## Start
 
-[Install Truvd](https://github.com/truvd/releases#install-or-update). Then, in the folder of your app:
+In the folder of your app:
 
 ```sh
 truvd init     # adds a truvd-plans folder with a first plan
@@ -12,9 +50,13 @@ truvd run      # runs every plan and saves what happened
 truvd open     # shows the result in your browser
 ```
 
-For browser steps, also run `truvd browser install` once.
+Plans are YAML files in `truvd-plans`, in any folders you like. Commit them with your code.
 
-A plan is a YAML file in `truvd-plans`, in any folder you like. Commit that folder to share your plans.
+| Place | What it is | In git |
+|---|---|---|
+| `truvd-plans/accounts/sign-up.yaml` | A plan, called `accounts/sign-up` | Yes |
+| `truvd-plans/.truvd/env/local.yaml` | Your own addresses and passwords | No |
+| `truvd-plans/.truvd/runs` | What happened in every run | No |
 
 ## Your first plan
 
@@ -41,13 +83,21 @@ steps:
       - see: Welcome, Sam
 ```
 
-Every step has a name, one action and what to `expect`. The first step that fails ends the plan. Write names that say what must be true, because that is what people read in the result.
+```result
+✓ 201
+POST /users
+{ "id": 91, "name": "Sam" }
+```
 
-In a browser step, use the names you see on the page.
+- **A step** has a `name`, one thing to do, such as `api` or `db`, and what to `expect`. The first step that fails ends the plan.
+- **Names** say what must be true, because that is what people read in the result.
+- **`${API_URL}`** is a value from your environment, which comes next.
+- **In a browser step**, use the names you see on the page.
+- **Quotes** are needed around `${...}` inside `{ }`, and around a path with `[`. Without them it is not correct YAML.
 
 ## Values and secrets
 
-`${API_URL}` comes from an environment, which is a file on your computer:
+An environment is a file on your computer with the values of one place:
 
 ```yaml
 # truvd-plans/.truvd/env/local.yaml
@@ -58,13 +108,18 @@ secrets:
   PASSWORD: mug-lover-7
 ```
 
-`truvd env add local` makes this file with every name your plans use. Git ignores `.truvd`, so your values stay with you. Add `staging.yaml` beside it and run `truvd run --env staging` to test another server.
+```sh
+truvd env add local           # makes this file, with every name your plans use
+truvd run accounts/sign-up    # runs the plan with these values
+```
+
+To test another server, make one more with `truvd env add staging`, and use it with `truvd run --env staging`.
 
 **Truvd hides only what you call a secret.** Put passwords and keys under `secrets`. When a step saves a token, name it in the plan with `secrets: [token]`.
 
 ## Use the result of one step in the next
 
-`save` keeps a value under a name:
+`save` keeps a part of what came back. Later steps use it as `${name}`:
 
 ```yaml
 name: Sam can pay
@@ -82,9 +137,16 @@ steps:
     expect: { status: 200, body.status: paid }
 ```
 
+```result
+✓ 200
+POST /payments
+Authorization: [hidden]
+{ "id": "pay_318", "status": "paid" }
+```
+
 ## Several small tests in one plan
 
-Use `tests` instead of `steps`. `setup` runs once before them, and `cleanup` always runs at the end. A failed test does not stop the others.
+Use `tests` instead of `steps` when small cases need the same start. A failed test does not stop the others.
 
 ```yaml
 name: Refused cards
@@ -108,11 +170,14 @@ cleanup:
     query: delete from payments
 ```
 
-`use` does the steps of another plan, so a sign-in is written once. `each` does a test once for each row.
+- **`setup`** runs once, before the tests.
+- **`use`** does the steps of another plan, here `truvd-plans/accounts/sign-in.yaml`. What that plan saves, such as `token`, can be used after it. So you write a sign-in once.
+- **`each`** does the test once for each row.
+- **`cleanup`** always runs at the end, also after a failure.
 
 ## Data that is new every time
 
-A second sign-up with the same email fails. Use a new one in every run:
+Your first plan passes only once, because the email is taken after that. Use a new one in every run:
 
 ```yaml
 name: Anyone can sign up
@@ -137,9 +202,9 @@ Don't wait a fixed time. `retry` repeats a step until its checks pass:
 ## When a plan fails
 
 ```sh
-truvd validate                # finds mistakes without running anything
-truvd show                    # shows the newest run, with what each step sent and got
-truvd run accounts/sign-up    # runs one plan or folder
+truvd show                    # shows what each step of the newest run sent and got
+truvd validate                # finds mistakes in plans without running them
+truvd run accounts/sign-up    # runs one plan or folder again
 ```
 
 `truvd open` shows the same in the app, and suggests words while you edit a plan.
@@ -153,21 +218,40 @@ truvd publish --pdf result.pdf
 
 ## In CI
 
-Set the values as environment variables, which win over the files. Name the secret ones under `secrets` in the plans that use them.
+Set the values as environment variables, which win over the files. Name the secret ones under `secrets` in the plans that use them. This is a workflow for GitHub Actions:
 
-```sh
-truvd browser install                 # only for browser steps
-truvd run --at-once 4                 # exits with 1 when a test failed
-truvd publish --junit result.xml      # for CI tools that show tests
+```yml
+name: Test plans
+on: pull_request
+jobs:
+  truvd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./start-the-app.sh # your own way to start it
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/truvd/releases/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: truvd browser install # only for browser steps
+      - run: truvd run --at-once 4
+        env:
+          API_URL: http://localhost:3000
+          PASSWORD: ${{ secrets.PASSWORD }}
+      - run: truvd publish --markdown >> "$GITHUB_STEP_SUMMARY"
+        if: always()
 ```
+
+`truvd run` exits with 1 when a test failed, which stops the build. For other CI tools, `truvd publish --junit result.xml` writes a report they can show.
 
 ## With an agent
 
+The plugin lets your agent write plans, run them and read the evidence. In Claude Code:
+
 ```sh
-claude mcp add truvd -- truvd mcp
+claude plugin install truvd --marketplace truvd/plugins
 ```
 
-Other agents that support MCP can start `truvd mcp` too. The agent can then write plans, run them and read the evidence.
+There is one for Codex, Cursor and Antigravity too, and every other agent that supports MCP can start `truvd mcp`. See [agents](reference.md#agents).
 
 ## Before version 1.0
 

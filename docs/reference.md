@@ -1,12 +1,40 @@
 # Reference
 
-Everything a plan can contain. New here? Start with the [guide](guide.md).
+Everything a plan can contain, and every command. New here? Start with the [guide](guide.md), or copy one of the [examples](examples.md).
 
 - [Plan](#plan), [test](#test), [step](#step) and [use](#use)
 - Steps: [api](#api), [db](#db), [shell](#shell), [browser](#browser), [ask](#ask), [check](#check)
 - [Checks](#checks), [save](#save), [values](#values), [formulas](#formulas), [environments and secrets](#environments-and-secrets)
+- [Commands](#commands), and [agents](#agents) with the plugin and MCP
 
 ## Plan
+
+A plan is one YAML file in `truvd-plans`. It needs a `name`, and `steps` or `tests`. This one has every part:
+
+```yaml
+name: Paying for an order
+description: The card service is a test account.
+author: Sam
+ticket: SHOP-12
+tags: [smoke, orders]
+secrets: [token]
+values: { amount: 3800 }
+at_once: 2
+setup:
+  - use: accounts/sign-in
+tests:
+  - name: A card is accepted
+    steps:
+      - name: Pay
+        api: POST ${API_URL}/payments
+        auth: { bearer: "${token}" }
+        body: { amount: "${amount}" }
+        expect: { status: 200 }
+cleanup:
+  - name: Remove the payments
+    db: "${DATABASE_URL}"
+    query: delete from payments
+```
 
 | Word | What it is |
 |---|---|
@@ -19,13 +47,13 @@ Everything a plan can contain. New here? Start with the [guide](guide.md).
 | `secrets` | Names of values to hide in results, as in `secrets: [token]` |
 | `at_once` | How many `tests` of this plan run at the same time. Without it they run in order |
 | `tags` | For `truvd run --tag smoke` |
-| `description`, `author`, `ticket` | For people. `ticket` is what the plan was written for, such as `SHOP-12`. |
+| `description`, `author`, `ticket` | For people. `ticket` is what the plan was written for, such as `SHOP-12` |
 
 ## Test
 
 | Word | What it is |
 |---|---|
-| `name` | What the test shows. It can have values in it |
+| `name` | What the test shows. It can have values in it, such as `${count}` |
 | `steps` | What to do, in order |
 | `each` | Rows of values. The test is done once for each row |
 | `cleanup` | Steps that always run at the end of this test |
@@ -46,13 +74,24 @@ tests:
 
 ## Step
 
+```yaml
+- name: The order is shipped
+  as: Sam
+  if: country == "US"
+  api: GET ${API_URL}/orders/${order}
+  retry: 30s
+  timeout: 5s
+  expect: { status: 200, body.state: shipped }
+  save: { parcel: body.parcel.id }
+```
+
 A step has a `name`, one of `api`, `db`, `shell`, `browser`, `ask` or `check`, and any of these:
 
 | Word | What it is |
 |---|---|
 | `expect` | What must come back. See [checks](#checks) |
 | `save` | Keeps a value for later steps. See [save](#save) |
-| `retry` | Repeats the step until its checks pass, for at most this long: `retry: 30s` |
+| `retry` | Repeats the step until its checks pass, for at most this long: `retry: 30s`. It tries again after 0.2 to 2 seconds |
 | `timeout` | Stops a slow step. Without it that is 30 seconds, or 10 minutes when a person is asked |
 | `as` | Who does it: `as: Company A`. Each name has its own cookies and browser window, and starts signed out |
 | `if` | Leaves the step out when this is not true: `if: country == "US"`. It then shows as skipped |
@@ -75,6 +114,8 @@ A `check` step has only `name`, `description` and `if`. Every other step also re
 
 ## api
 
+Sends a request and checks what the server answers.
+
 ```yaml
 - name: Pay
   api: POST ${API_URL}/payments
@@ -83,6 +124,14 @@ A `check` step has only `name`, `description` and `if`. Every other step also re
   body: { amount: 3800 }
   expect: { status: 200, body.status: paid }
 ```
+
+```result
+✓ 200
+POST /payments
+{ "id": "pay_318", "status": "paid" }
+```
+
+### What to send
 
 The methods are `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` and `OPTIONS`.
 
@@ -95,9 +144,18 @@ The methods are `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` and `OPTIONS`.
 | `times` | Sends the request this many times |
 | `together` | `true` sends them all at the same time |
 
-It returns `status`, `headers`, `body`, `cookies` and, with `times`, `statuses`: all of them, sorted when sent together. `status` and `body` are then from the reply with the highest status.
+### What comes back
+
+| Path | What it is |
+|---|---|
+| `status` | The number, such as 200 |
+| `body` | The answer. A part of it is `body.items[0].id` |
+| `headers`, `cookies` | By name, as in `headers.content-type` |
+| `statuses` | With `times`: every status, sorted when sent together. `status` and `body` are then from the reply with the highest status |
 
 Without a check on the status, the step fails on 400 and above.
+
+### Sign in
 
 | `auth` | What it needs, and *may have* |
 |---|---|
@@ -108,9 +166,13 @@ Without a check on the status, the step fails on 400 and above.
 | `aws` | `access_key`, `secret_key`, `region`, `service`, *`session_token`* |
 | `certificate` | `cert` and `key`, *`ca`*. These are files in the project |
 
+### Cookies
+
 `api` and `browser` steps of one person share cookies, so either can sign in for the other. `cookies.session: { exists: true }` checks one. Results never show the value of a cookie.
 
 ## db
+
+Runs a query in the database, to check that something was really saved, or to prepare and remove data.
 
 ```yaml
 - name: The payment is saved
@@ -119,7 +181,22 @@ Without a check on the status, the step fails on 400 and above.
   expect: { rows: 1, "row[0].amount": 3800 }
 ```
 
-`query` is the SQL. It returns `rows`, which is how many there are, and `row`, a list of them. Values can't change the query, because they are escaped.
+```result
+✓ 1 row
+amount
+3800
+```
+
+`query` is the SQL. Values such as `${user}` are sent apart from it, so they can't change the query.
+
+### What comes back
+
+| Path | What it is |
+|---|---|
+| `rows` | How many rows there are, or how many the query changed |
+| `row` | The rows, as in `"row[0].amount"` |
+
+### Addresses
 
 | Database | Address |
 |---|---|
@@ -129,6 +206,8 @@ Without a check on the status, the step fails on 400 and above.
 
 ## shell
 
+Runs a command or a script in `sh`, for everything that has no step of its own. On Windows it uses the `sh` of Git for Windows.
+
 ```yaml
 - name: The report has orders
   shell: ./report.sh --json
@@ -136,13 +215,29 @@ Without a check on the status, the step fails on 400 and above.
   expect: { json.orders.length: { above: 0 } }
 ```
 
-Runs a command or a script in `sh`, for everything that has no step of its own. `dir` is the folder to run in.
+```result
+✓ exit 0
+{ "orders": [{ "id": 1042 }, { "id": 1043 }] }
+```
 
-It returns `exit`, `output`, `error` (what the command wrote as errors) and `json` when the output is JSON. Without a check on `exit`, any other than 0 fails.
+`dir` is the folder to run in. Without it that is the project.
+
+### What comes back
+
+| Path | What it is |
+|---|---|
+| `exit` | The exit code. Without a check on it, any other than 0 fails |
+| `output` | What the command printed |
+| `error` | What it printed as errors |
+| `json` | The output, when it is JSON, as in `json.orders[0].id` |
+
+### Values in a command
 
 Values reach the command as variables, so they can't change it. A shell fills in nothing between single quotes: write `"${name}"`, not `'${name}'`.
 
 ## browser
+
+Uses a page the way people do, by the words they see on it. The lines are done in order, and each is one action or one check.
 
 ```yaml
 - name: Sam changes the order
@@ -154,6 +249,14 @@ Values reach the command as variables, so they can't change it. A shell fills in
     - see: Saved
   expect: { errors.length: 0 }
 ```
+
+```result
+✓ “Saved” shown
+Page: /orders/42, with a screenshot
+Errors on the page: none
+```
+
+### Actions
 
 | Action | What it does |
 |---|---|
@@ -173,6 +276,8 @@ Values reach the command as variables, so they can't change it. A shell fills in
 | `ask` | Shows the window and waits until a person did something, such as signing in |
 | `screenshot` | Takes a picture |
 
+### Checks on the page
+
 | Check | Passes when |
 |---|---|
 | `see`, `not_see` | The text is there, or is not |
@@ -181,17 +286,28 @@ Values reach the command as variables, so they can't change it. A shell fills in
 | `is_enabled`, `is_disabled` | A button or field can be used, or can't |
 | `is_checked`, `is_unchecked` | A box has a tick, or has none |
 
+### Find the right thing
+
 - **Names** are what people see on the page. For something without a name use `css=.menu` or `role=row[name="Tea"]`. If a name fits two things, the step fails.
 - **`in`** says where to look, when a name is there more than once: `{ click: Edit, in: Sam }`. It is the smallest row, section or dialog with this text.
 - **Waiting** is done for you, up to 10 seconds, or most of `timeout` when the step has one.
 
-It returns `url`, `title`, `text`, `cookies`, `session_storage`, `local_storage`, `errors` (script errors and failed requests, which fail the step only when you check them) and `download`, with `download.name`, `download.text`, `download.json` and `download.size`.
+### What comes back
 
-`truvd run --browser firefox` uses another browser: `chrome`, `chromium`, `firefox` or `webkit`.
+| Path | What it is |
+|---|---|
+| `url`, `title`, `text` | Of the page at the end of the step. `text` is all that people can read |
+| `errors` | Script errors and failed requests. They fail the step only when you check them, as in `errors.length: 0` |
+| `download` | The file: `download.name`, `download.text`, `download.json` and `download.size` |
+| `cookies`, `session_storage`, `local_storage` | What the page keeps, by name |
+
+### Other browsers
+
+Truvd uses the Chrome on your computer, or else its own `chromium`. `truvd run --browser firefox` uses another one: `chrome`, `chromium`, `firefox` or `webkit`. Download it once with `truvd browser install firefox`.
 
 ## ask
 
-For what only a person has, such as a code from a phone:
+Asks a person for what only they have, such as a code from a phone.
 
 ```yaml
 - name: The code from the phone
@@ -199,7 +315,7 @@ For what only a person has, such as a code from a phone:
   save: { code: answer }
 ```
 
-`choices: [yes, no]` shows buttons, and `secret: true` hides the answer everywhere. It returns `answer`.
+It returns `answer`. `choices: [yes, no]` shows buttons to press, and `secret: true` hides the answer everywhere.
 
 Nobody is asked when the answer is given: `truvd run --answer code=123456`. In CI nobody can answer, so the run says so before it starts.
 
@@ -207,7 +323,7 @@ For a sign-in that has a code from an authenticator app, `${totp:MFA_KEY}` is th
 
 ## check
 
-Compares values that are there already, with nothing else to do. Names of values are on the left:
+Compares values that you already have, from `save`, `values` or the environment. The name on the left is written without `${}`.
 
 ```yaml
 - name: The page and the database agree
@@ -218,11 +334,34 @@ Compares values that are there already, with nothing else to do. Names of values
 
 `expect` and `check` have a path on the left and what must be there on the right.
 
-**Paths:** `body.id`, `body.items[0].name`, `body.items.length`, a part of a list `body.items[0:5]` or of a text `body.name[0:8]`. In `{ }`, put quotes around a path that has `[`.
+### Paths
 
-**A plain value** must be the same. An object may have more fields than you name.
+`body.id`, `body.items[0].name`, `body.items.length`, a part of a list `body.items[0:5]` or of a text `body.name[0:8]`. In `{ }`, put quotes around a path that has `[`.
 
-**Words** say more. Several must all pass: `{ above: 1, below: 5 }`.
+### Plain values
+
+A plain value must be the same: `body.status: paid`. An object may have more fields than you name.
+
+### Words
+
+Words say more than a plain value. Several must all pass: `{ above: 1, below: 5 }`.
+
+```yaml
+- name: The order looks right
+  api: GET ${API_URL}/orders/1042
+  expect:
+    status: 200
+    body.state: { in: [paid, sent] }
+    body.total: { above: 0, near: { to: 37.5, within: 0.01 } }
+    body.email: { is_a: email, not: { ends_with: test.com } }
+    body.placed: { near: { to: now, within: 1h } }
+```
+
+```result
+✗ body.state is refunded, not one of paid, sent
+GET /orders/1042
+{ "state": "refunded", "total": 37.5 }
+```
 
 | Word | Passes when |
 |---|---|
@@ -240,7 +379,7 @@ Compares values that are there already, with nothing else to do. Names of values
 | `any_case` | It passes when capital letters don't matter: `any_case: paid` |
 | `is_a` | It is a `text`, `number`, `integer`, `boolean`, `list`, `object`, `time`, `uuid`, `email` or `url` |
 
-For lists:
+### Words for lists
 
 | Word | Passes when |
 |---|---|
@@ -252,6 +391,8 @@ For lists:
 | `sorted` | `sorted: up`, `sorted: down` or `sorted: { by: price, order: down }` |
 
 ## save
+
+Keeps a part of the result under a name, for later steps.
 
 ```yaml
 - name: Order a mug
@@ -275,6 +416,8 @@ Values saved in `setup` reach every test. Those saved in a test stay in it.
 
 ## Values
 
+Write these anywhere in a plan: in an address, a body, a query, a command or a name.
+
 | Write | To get |
 |---|---|
 | `${NAME}` | A value of the environment, of the plan, or one that a step saved |
@@ -287,9 +430,11 @@ Values saved in `setup` reach every test. Those saved in a test stay in it.
 | `${totp:MFA_KEY}` | The code of an authenticator app |
 | `${{ price * 2 }}` | A [formula](#formulas) |
 
-New values stay the same during a test. Your own value wins when it has the same name as one of these.
+### Rules
 
-In YAML, put quotes around a value that starts with `$` inside `{ }`, and around text that has ` #` or `: ` in it.
+- New values, such as `${fake_email}`, stay the same during a test.
+- When a name has more than one value, a row of `each` or `with` wins over `values`, and those win over the environment. A step can't save a name that the plan already gives a value.
+- In YAML, put quotes around a value that starts with `$` inside `{ }`, and around text that has ` #` or `: ` in it.
 
 ## Formulas
 
@@ -307,6 +452,8 @@ steps:
       shipping: "${{ sum(map(items, .price)) > 50 ? 0 : 4.5 }}"
       due: "${{ format_date(add_time(today, '7d'), 'D MMM YYYY') }}"
 ```
+
+### What it can do
 
 - **Numbers:** `+`, `-`, `*`, `/`, `%`, `abs`, `round`, `floor`, `ceil`, `min`, `max`, `sum`, `mean`
 - **Compare:** `==`, `!=`, `<`, `<=`, `>`, `>=`, `and`, `or`, `not`, `in`, `contains`
@@ -337,6 +484,8 @@ These work in a formula, as in `number(price)`, and in `convert`.
 
 ## Environments and secrets
 
+An environment is a file with the values of one place, such as your computer or a test server. Git ignores it. `truvd env add local` makes one.
+
 ```yaml
 # truvd-plans/.truvd/env/local.yaml
 API_URL: http://localhost:3000
@@ -351,3 +500,151 @@ secrets:
 - `STRIPE_URL:` has no value yet, so a plan that needs it does not run. `COUPON: ""` is empty on purpose.
 - **Only what you call a secret is hidden**, in the file or with `secrets` in the plan. What is made from a secret is hidden too. Passwords inside an address, `Authorization` headers and cookies are always hidden.
 - A secret needs at least 4 characters to be hidden.
+
+## Commands
+
+Every command takes `--json`, to print its result for a program, and `--help`.
+
+| Run and read | What it does |
+|---|---|
+| `truvd run [plan or folder]...` | Runs plans and saves what happened. Without a name it runs all of them |
+| `truvd validate [plan or folder]` | Finds mistakes without running anything |
+| `truvd show [run]` | Shows a result and its evidence. `--test "A card is accepted"` shows every step of one test |
+| `truvd history [plan or folder]` | Lists past runs and what changed in each |
+| `truvd open` | Opens the app in your browser. `--no-browser` only prints the address |
+| `truvd publish [run]` | Shares a result, see below |
+
+| Plans | What it does |
+|---|---|
+| `truvd init` | Adds a `truvd-plans` folder with a first plan |
+| `truvd list [folder]` | Lists plans and how each last ended. `--find card` looks for a text, `--tag smoke` for a tag |
+| `truvd new <plan>` | Adds a plan. `--from orders/checkout` copies one |
+| `truvd folder <name>` | Adds a folder |
+| `truvd move <plan or folder>...` | Moves with `--into orders`, or renames with `--name pay`. Past runs come along |
+| `truvd delete <plan or folder>...` | Moves to `truvd-plans/.truvd/trash` |
+
+| Set up | What it does |
+|---|---|
+| `truvd env` | Lists environments and what is missing in them |
+| `truvd env add <name>` | Adds an environment with every name your plans use |
+| `truvd env import` | Copies the values of `.env` files |
+| `truvd browser install [browser]` | Downloads what browser steps and PDFs need, once for each computer |
+| `truvd mcp` | Lets an agent use Truvd |
+
+### Options of run
+
+| Option | What it does |
+|---|---|
+| `--env staging` | Uses the values of another environment |
+| `--test "A card is accepted"` | Runs only this test |
+| `--tag smoke` | Runs only plans with this tag |
+| `--at-once 8` | Runs plans together, with at most this many tests at the same time |
+| `--browser firefox` | Uses `chrome`, `chromium`, `firefox` or `webkit` |
+| `--answer code=123456` | Answers a question before it is asked |
+
+### Options of publish
+
+| Option | What it does |
+|---|---|
+| `--pr <link>` | Comments on a GitHub pull request or issue |
+| `--artifact` | Adds it to the Artifacts tab of that pull request instead |
+| `--pdf result.pdf` | Writes a PDF |
+| `--junit result.xml` | Writes a report that most CI tools can show |
+| `--markdown` | Prints the text for GitHub |
+| `--failed-only`, `--no-screenshots` | Leaves out evidence of what passed, or the pictures |
+
+### Exit codes
+
+| Code | What it means |
+|---|---|
+| 0 | Everything passed |
+| 1 | A test failed, a run stopped early, or `validate` found a mistake |
+| 2 | The command could not do its work |
+
+## Agents
+
+Your agent can write plans, run them and read the evidence. [Install Truvd](guide.md#install) first, run `truvd init` in the folder of your app, and open the agent there.
+
+### Plugin
+
+The plugin adds the Truvd tools, and three skills that tell the agent how to use them well. In Claude Code:
+
+```sh
+claude plugin install truvd --marketplace truvd/plugins
+```
+
+In Codex:
+
+```sh
+codex plugin marketplace add truvd/plugins
+codex plugin add truvd@truvd
+```
+
+In Antigravity:
+
+```sh
+git clone https://github.com/truvd/plugins truvd-plugins
+agy plugin install "$PWD/truvd-plugins/plugins/truvd"
+```
+
+For Cursor, see the steps in [truvd/plugins](https://github.com/truvd/plugins#cursor). Start a new session after you install it, then ask:
+
+| Skill | Try asking |
+|---|---|
+| `create-tests` | Create a Truvd test for repeated payments. Validate it without running it |
+| `run-tests` | Run the Truvd checkout plans on local and summarize the failures |
+| `debug-tests` | Explain the last failed Truvd checkout run |
+
+### MCP only
+
+Without the plugin, an agent can use the tools alone. Choose one of the two, not both. In Claude Code:
+
+```sh
+claude mcp add truvd -- truvd mcp
+```
+
+In Codex:
+
+```sh
+codex mcp add truvd -- truvd mcp
+```
+
+In Cursor, put this in `.cursor/mcp.json` in your project. Most other agents take the same lines in their own settings:
+
+```json
+{
+  "mcpServers": {
+    "truvd": { "command": "truvd", "args": ["mcp"] }
+  }
+}
+```
+
+### Tools
+
+The agent chooses the tools by itself.
+
+| Plans | What it does |
+|---|---|
+| `get_guide` | Tells the agent every word a plan can have |
+| `list_plans` | Lists plans and folders, and how each plan last ended |
+| `get_plan` | Reads a plan |
+| `create_plan` | Saves a plan, and refuses one with mistakes. It replaces a plan with the same name |
+| `validate_plan` | Finds mistakes without running anything |
+| `move_plans` | Moves or renames plans and folders |
+| `delete_plans` | Moves plans and folders to the trash |
+| `add_folder` | Adds a folder |
+
+| Runs | What it does |
+|---|---|
+| `run_plan` | Runs plans, and returns the failed steps with their evidence |
+| `answer_question` | Gives your answer when a step asks for one |
+| `list_runs` | Lists past runs and what changed in each |
+| `get_result` | Reads what every step sent and what came back, with screenshots |
+| `publish_result` | Shares a result on GitHub, or writes a PDF or JUnit report |
+
+| Set up | What it does |
+|---|---|
+| `list_environments` | Lists environments and what is missing in them. Secrets are never shown |
+| `add_environment` | Adds an environment for you to fill in |
+| `import_environments` | Copies the values of `.env` files |
+| `install_browser` | Downloads what browser steps need |
