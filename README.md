@@ -42,11 +42,11 @@ truvd run      # runs every plan and saves what happened
 truvd open     # shows the result in your browser
 ```
 
-The [guide](docs/guide.md) shows how to write a plan, the [examples](docs/examples.md) are whole plans to copy, and the [reference](docs/reference.md) lists everything it can contain.
+The docs are on [truvd.com](https://truvd.com/docs/install/). The [guide](https://truvd.com/docs/guide/) shows how to write a plan, the [examples](https://truvd.com/docs/examples/) are whole plans to copy, and [Plan file](https://truvd.com/docs/plan/) lists what it can contain.
 
 Commit `truvd-plans` to share your plans. Your own values and results are in `.truvd` inside it, which git ignores. Results hide only the values you list under `secrets`.
 
-Browser steps and PDFs need a one-time download: `truvd browser install`. An agent can use Truvd too, see [MCP](docs/mcp.md).
+Browser steps and PDFs need a one-time download: `truvd browser install`. An agent can use Truvd too, see [MCP](https://truvd.com/docs/mcp/) and [Plugins](https://truvd.com/docs/plugins/).
 
 ## Remove
 
