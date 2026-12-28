@@ -2,53 +2,9 @@
 
 Truvd tests your app from a plan: a short YAML file that says what to do and what must come back. It can call your API, look in your database, use your pages in a browser and run commands. Then it shows what every step sent and got.
 
-This guide takes you from installing it to a tested sign-up. [Examples](examples.md) has whole plans to copy, and the [reference](reference.md) has every word.
+This guide shows how to write a plan yourself, with a sign-up as the example. [Install Truvd](install.md) first. [Examples](examples.md) has whole plans to copy, and the [reference](reference.md) has every word.
 
-## Install
-
-Truvd is one program. On Mac and Linux:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/truvd/releases/main/install.sh | sh
-```
-
-On Windows, in PowerShell:
-
-```powershell
-irm https://raw.githubusercontent.com/truvd/releases/main/install.ps1 | iex
-```
-
-Then open a new terminal and check it:
-
-```sh
-truvd --version
-```
-
-If your terminal does not find it, add the line that the installer printed to `~/.zshrc` or `~/.bashrc`.
-
-To update later, run the same install command again. For browser steps and PDFs, also run this once:
-
-```sh
-truvd browser install
-```
-
-### Desktop app
-
-If you prefer an app with its own window, it has everything the command has. It is in testing and not signed yet, so your computer warns you the first time.
-
-- **Mac:** download [Truvd for Mac](https://github.com/truvd/releases/releases/latest/download/truvd-desktop-mac.dmg), drag Truvd to Applications and open it. Then choose Open Anyway in System Settings, Privacy & Security.
-- **Windows:** download [Truvd for Windows](https://github.com/truvd/releases/releases/latest/download/truvd-desktop-windows-amd64.zip), unpack it and open `Truvd.exe`. If Windows warns, choose More info, then Run anyway.
-- **Linux:** use `truvd open`, which shows the same app in your browser.
-
-## Start
-
-In the folder of your app:
-
-```sh
-truvd init     # adds a truvd-plans folder with a first plan
-truvd run      # runs every plan and saves what happened
-truvd open     # shows the result in your browser
-```
+## Where plans are
 
 Plans are YAML files in `truvd-plans`, in any folders you like. Commit them with your code.
 
@@ -207,7 +163,7 @@ truvd validate                # finds mistakes in plans without running them
 truvd run accounts/sign-up    # runs one plan or folder again
 ```
 
-`truvd open` shows the same in the app, and suggests words while you edit a plan.
+`truvd open` shows the same in your browser, and suggests words while you edit a plan.
 
 ## Share a result
 
@@ -245,13 +201,7 @@ jobs:
 
 ## With an agent
 
-The plugin lets your agent write plans, run them and read the evidence. In Claude Code:
-
-```sh
-claude plugin install truvd --marketplace truvd/plugins
-```
-
-There is one for Codex, Cursor and Antigravity too, and every other agent that supports MCP can start `truvd mcp`. See [agents](reference.md#agents).
+Your agent can write plans, run them and read the evidence. Install the [plugin](plugins.md), or add Truvd with [MCP](mcp.md).
 
 ## Before version 1.0
 

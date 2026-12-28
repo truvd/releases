@@ -1,11 +1,11 @@
 # Reference
 
-Everything a plan can contain, and every command. New here? Start with the [guide](guide.md), or copy one of the [examples](examples.md).
+Everything a plan can contain, and every command. New here? [Install Truvd](install.md) and read the [guide](guide.md), or copy one of the [examples](examples.md).
 
 - [Plan](#plan), [test](#test), [step](#step) and [use](#use)
 - Steps: [api](#api), [db](#db), [shell](#shell), [browser](#browser), [ask](#ask), [check](#check)
 - [Checks](#checks), [save](#save), [values](#values), [formulas](#formulas), [environments and secrets](#environments-and-secrets)
-- [Commands](#commands), and [agents](#agents) with the plugin and MCP
+- [CLI](#cli)
 
 ## Plan
 
@@ -501,9 +501,20 @@ secrets:
 - **Only what you call a secret is hidden**, in the file or with `secrets` in the plan. What is made from a secret is hidden too. Passwords inside an address, `Authorization` headers and cookies are always hidden.
 - A secret needs at least 4 characters to be hidden.
 
-## Commands
+## CLI
+
+The CLI is the program `truvd`. These four commands are enough for most days:
+
+```sh
+truvd init        # add Truvd to a project
+truvd run         # run the plans
+truvd open        # open the app in your browser, nothing to install
+truvd validate    # find mistakes in plans without running them
+```
 
 Every command takes `--json`, to print its result for a program, and `--help`.
+
+### Every command
 
 | Run and read | What it does |
 |---|---|
@@ -511,7 +522,7 @@ Every command takes `--json`, to print its result for a program, and `--help`.
 | `truvd validate [plan or folder]` | Finds mistakes without running anything |
 | `truvd show [run]` | Shows a result and its evidence. `--test "A card is accepted"` shows every step of one test |
 | `truvd history [plan or folder]` | Lists past runs and what changed in each |
-| `truvd open` | Opens the app in your browser. `--no-browser` only prints the address |
+| `truvd open` | Opens the full app in your browser, from your own computer. `--no-browser` only prints the address |
 | `truvd publish [run]` | Shares a result, see below |
 
 | Plans | What it does |
@@ -529,7 +540,7 @@ Every command takes `--json`, to print its result for a program, and `--help`.
 | `truvd env add <name>` | Adds an environment with every name your plans use |
 | `truvd env import` | Copies the values of `.env` files |
 | `truvd browser install [browser]` | Downloads what browser steps and PDFs need, once for each computer |
-| `truvd mcp` | Lets an agent use Truvd |
+| `truvd mcp` | Lets an agent use Truvd. The agent starts it, see [MCP](mcp.md) |
 
 ### Options of run
 
@@ -560,91 +571,3 @@ Every command takes `--json`, to print its result for a program, and `--help`.
 | 0 | Everything passed |
 | 1 | A test failed, a run stopped early, or `validate` found a mistake |
 | 2 | The command could not do its work |
-
-## Agents
-
-Your agent can write plans, run them and read the evidence. [Install Truvd](guide.md#install) first, run `truvd init` in the folder of your app, and open the agent there.
-
-### Plugin
-
-The plugin adds the Truvd tools, and three skills that tell the agent how to use them well. In Claude Code:
-
-```sh
-claude plugin install truvd --marketplace truvd/plugins
-```
-
-In Codex:
-
-```sh
-codex plugin marketplace add truvd/plugins
-codex plugin add truvd@truvd
-```
-
-In Antigravity:
-
-```sh
-git clone https://github.com/truvd/plugins truvd-plugins
-agy plugin install "$PWD/truvd-plugins/plugins/truvd"
-```
-
-For Cursor, see the steps in [truvd/plugins](https://github.com/truvd/plugins#cursor). Start a new session after you install it, then ask:
-
-| Skill | Try asking |
-|---|---|
-| `create-tests` | Create a Truvd test for repeated payments. Validate it without running it |
-| `run-tests` | Run the Truvd checkout plans on local and summarize the failures |
-| `debug-tests` | Explain the last failed Truvd checkout run |
-
-### MCP only
-
-Without the plugin, an agent can use the tools alone. Choose one of the two, not both. In Claude Code:
-
-```sh
-claude mcp add truvd -- truvd mcp
-```
-
-In Codex:
-
-```sh
-codex mcp add truvd -- truvd mcp
-```
-
-In Cursor, put this in `.cursor/mcp.json` in your project. Most other agents take the same lines in their own settings:
-
-```json
-{
-  "mcpServers": {
-    "truvd": { "command": "truvd", "args": ["mcp"] }
-  }
-}
-```
-
-### Tools
-
-The agent chooses the tools by itself.
-
-| Plans | What it does |
-|---|---|
-| `get_guide` | Tells the agent every word a plan can have |
-| `list_plans` | Lists plans and folders, and how each plan last ended |
-| `get_plan` | Reads a plan |
-| `create_plan` | Saves a plan, and refuses one with mistakes. It replaces a plan with the same name |
-| `validate_plan` | Finds mistakes without running anything |
-| `move_plans` | Moves or renames plans and folders |
-| `delete_plans` | Moves plans and folders to the trash |
-| `add_folder` | Adds a folder |
-
-| Runs | What it does |
-|---|---|
-| `run_plan` | Runs plans, and returns the failed steps with their evidence |
-| `answer_question` | Gives your answer when a step asks for one |
-| `list_runs` | Lists past runs and what changed in each |
-| `get_result` | Reads what every step sent and what came back, with screenshots |
-| `publish_result` | Shares a result on GitHub, or writes a PDF or JUnit report |
-
-| Set up | What it does |
-|---|---|
-| `list_environments` | Lists environments and what is missing in them. Secrets are never shown |
-| `add_environment` | Adds an environment for you to fill in |
-| `import_environments` | Copies the values of `.env` files |
-| `install_browser` | Downloads what browser steps need |

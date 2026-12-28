@@ -46,7 +46,7 @@ The [guide](docs/guide.md) shows how to write a plan, the [examples](docs/exampl
 
 Commit `truvd-plans` to share your plans. Your own values and results are in `.truvd` inside it, which git ignores. Results hide only the values you list under `secrets`.
 
-Browser steps and PDFs need a one-time download: `truvd browser install`. An agent can use Truvd too: `claude mcp add truvd -- truvd mcp`.
+Browser steps and PDFs need a one-time download: `truvd browser install`. An agent can use Truvd too, see [MCP](docs/mcp.md).
 
 ## Remove
 
