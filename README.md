@@ -7,13 +7,13 @@ Truvd runs test plans anyone can read, across your API, database, browser and sh
 Mac and Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/truvd/releases/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/truvd/releases/release/install.sh | sh
 ```
 
 Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/truvd/releases/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/truvd/releases/release/install.ps1 | iex
 ```
 
 You can also download it from [Releases](https://github.com/truvd/releases/releases). `checksums.txt` has the SHA-256 of every file.

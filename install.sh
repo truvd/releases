@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs truvd for Mac and Linux, or updates it:
-#   curl -fsSL https://raw.githubusercontent.com/truvd/releases/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/truvd/releases/release/install.sh | sh
 # TRUVD_VERSION=0.1.0 chooses a version, and TRUVD_DIR a folder.
 set -eu
 

@@ -1,5 +1,5 @@
 # Installs truvd for Windows, or updates it:
-#   irm https://raw.githubusercontent.com/truvd/releases/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/truvd/releases/release/install.ps1 | iex
 # $env:TRUVD_VERSION = "0.1.0" chooses a version.
 & {
     $ErrorActionPreference = "Stop"
