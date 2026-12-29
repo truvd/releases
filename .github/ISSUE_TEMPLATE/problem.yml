@@ -1,0 +1,25 @@
+name: Something is wrong
+description: Truvd did something you did not expect
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Everyone can read this. Please leave out passwords, tokens and private addresses.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: I ran a plan with two tests. The second one never started.
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: How can we see it too?
+      description: A small plan or the command you used helps most.
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      description: The app fills this in. Or use what "truvd --version" says.
+      placeholder: 0.6.1, darwin arm64

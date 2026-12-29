@@ -1,0 +1,24 @@
+name: I have an idea
+description: Something Truvd should do, or do better
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Everyone can read this. Please leave out passwords, tokens and private addresses.
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do?
+      description: What you are testing matters more to us than how it should look.
+      placeholder: I want to test that our app sends an email after someone signs up.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now?
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      description: The app fills this in. You can leave it empty.
