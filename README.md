@@ -42,7 +42,7 @@ truvd run      # runs every plan and saves what happened
 truvd open     # shows the result in your browser
 ```
 
-The docs are on [truvd.com](https://truvd.com/docs/install/). The [guide](https://truvd.com/docs/guide/) shows how to write a plan, the [examples](https://truvd.com/docs/examples/) are whole plans to copy, and [Plan file](https://truvd.com/docs/plan/) lists what it can contain.
+The docs are on [truvd.com](https://truvd.com/docs/install/). The [guide](https://truvd.com/docs/guide/) shows how to write a plan, the [examples](https://truvd.com/docs/examples/) are whole plans to copy, [truvd/examples](https://github.com/truvd/examples) has plans to run with a small shop, and [Plan file](https://truvd.com/docs/plan/) lists what it can contain.
 
 Commit `truvd-plans` to share your plans. Your own values and results are in `.truvd` inside it, which git ignores. Results hide only the values you list under `secrets`.
 
