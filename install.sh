@@ -19,9 +19,14 @@ main() {
 	if [ "$system" = mac ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" = 1 ]; then kind=arm64; fi
 
 	releases=https://github.com/truvd/releases/releases
-	from=$releases/latest/download
-	if [ -n "${TRUVD_VERSION:-}" ]; then from=$releases/download/v${TRUVD_VERSION#v}; fi
-	from=${TRUVD_FROM:-$from}
+	version=${TRUVD_VERSION:-}
+	from=${TRUVD_FROM:-}
+	if [ -z "$version$from" ]; then
+		# Looked up once, so both files below are of the same version, also while a new one comes out.
+		version=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$releases/latest") || fail "the newest version could not be found"
+		version=${version##*/}
+	fi
+	from=${from:-$releases/download/v${version#v}}
 	to=${TRUVD_DIR:-$HOME/.local/bin}
 	file=truvd-$system-$kind.tar.gz
 

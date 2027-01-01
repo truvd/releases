@@ -4,8 +4,15 @@
 & {
     $ErrorActionPreference = "Stop"
     $ProgressPreference = "SilentlyContinue"
-    $from = "https://github.com/truvd/releases/releases/latest/download"
-    if ($env:TRUVD_VERSION) { $from = "https://github.com/truvd/releases/releases/download/v" + $env:TRUVD_VERSION.TrimStart("v") }
+    $releases = "https://github.com/truvd/releases/releases"
+    $version = $env:TRUVD_VERSION
+    if (-not $version) {
+        # Looked up once, so both files below are of the same version, also while a new one comes out.
+        $newest = (Invoke-WebRequest -UseBasicParsing "$releases/latest").BaseResponse
+        $address = if ($newest.ResponseUri) { $newest.ResponseUri } else { $newest.RequestMessage.RequestUri } # Windows PowerShell, or PowerShell 7
+        $version = $address.Segments[-1]
+    }
+    $from = "$releases/download/v" + $version.TrimStart("v")
     $file = "truvd-windows-amd64.zip"
     $to = Join-Path $env:LOCALAPPDATA "Programs\truvd"
     $work = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid())
