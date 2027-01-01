@@ -22,6 +22,6 @@
         Copy-Item -Force "$work\out\*" $to
         $path = [Environment]::GetEnvironmentVariable("Path", "User")
         if (($path -split ";") -notcontains $to) { [Environment]::SetEnvironmentVariable("Path", "$path;$to", "User") }
-        Write-Host "Installed $(& "$to\truvd.exe" --version) in $to. Open a new terminal, then start with: truvd init"
+        Write-Host "Installed $(& "$to\truvd.exe" --version) in $to. Open a new terminal, then start with: truvd project init --example"
     } finally { Remove-Item -Recurse -Force $work }
 }

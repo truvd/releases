@@ -37,9 +37,9 @@ Linux: use `truvd open`, which shows the same app in your browser.
 ## Start
 
 ```sh
-truvd init     # adds a truvd-plans folder with a first plan
-truvd run      # runs every plan and saves what happened
-truvd open     # shows the result in your browser
+truvd project init --example  # adds a truvd-plans folder with a first plan
+truvd plan run                # runs every plan and saves what happened
+truvd open                    # shows the result in your browser
 ```
 
 The docs are on [truvd.com](https://truvd.com/docs/install/). The [guide](https://truvd.com/docs/guide/) shows how to write a plan, the [examples](https://truvd.com/docs/examples/) are whole plans to copy, [truvd/examples](https://github.com/truvd/examples) has plans to run with a small shop, and [Plan file](https://truvd.com/docs/plan/) lists what it can contain.

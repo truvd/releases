@@ -44,7 +44,7 @@ main() {
 	mv -f "$to/.truvd.new" "$to/truvd"
 	echo "Installed $("$to/truvd" --version) in $to"
 	case ":$PATH:" in
-	*":$to:"*) echo 'Start with "truvd init" in your project.' ;;
+	*":$to:"*) echo 'Start with "truvd project init --example" in your project.' ;;
 	*) printf 'Your terminal does not look in that folder yet. Add this line to ~/.zshrc or ~/.bashrc and open a new terminal:\n  export PATH="%s:$PATH"\n' "$to" ;;
 	esac
 }
