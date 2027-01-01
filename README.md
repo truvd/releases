@@ -1,6 +1,6 @@
 # Truvd
 
-Truvd runs test plans anyone can read, across your API, database, browser and shell. Then it shows what every step sent, and what came back.
+Truvd runs test plans anyone can read, across your API, database, browser and shell. Then it shows what every step sent, and what came back. It is in beta, so words in a plan can still change.
 
 ## Install or update
 
@@ -20,7 +20,7 @@ You can also download it from [Releases](https://github.com/truvd/releases/relea
 
 ## Desktop app
 
-It is in testing, and has everything the command has.
+It has everything the command has.
 
 Mac: this downloads the app and opens it. Then drag Truvd to Applications.
 
