@@ -4,6 +4,17 @@ Truvd runs test plans anyone can read, across your API, database, browser and sh
 
 ## Install or update
 
+### Homebrew on macOS and Linux
+
+```sh
+brew tap truvd/releases https://github.com/truvd/releases
+brew install truvd/releases/truvd
+```
+
+Run the tap command once. To update, run `brew update` followed by `brew upgrade truvd/releases/truvd`. If you previously installed with the script, check `which -a truvd` to see which copy your shell uses first.
+
+### Install scripts
+
 Mac and Linux:
 
 ```sh
@@ -50,7 +61,9 @@ Browser steps and PDFs need a one-time download: `truvd browser install`. An age
 
 ## Remove
 
-Delete `~/.local/bin/truvd`, or `%LOCALAPPDATA%\Programs\truvd` on Windows. For the desktop app, delete Truvd from Applications, or the folder you unpacked. Your plans stay in the `truvd-plans` folder of each project.
+For Homebrew, run `brew uninstall truvd/releases/truvd` and then `brew untap truvd/releases`.
+
+For the install scripts, delete `~/.local/bin/truvd`, or `%LOCALAPPDATA%\Programs\truvd` on Windows. For the desktop app, delete Truvd from Applications, or the folder you unpacked. Your plans stay in the `truvd-plans` folder of each project.
 
 ## Help
 
