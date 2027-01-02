@@ -42,14 +42,33 @@ jobs:
           node_modules/.bin/truvd --version
           node_modules/.bin/truvd project init --example
           node_modules/.bin/truvd plan run first
-      - name: Publish native packages before the launcher
+      - name: Publish native packages, then the launcher once npm shows them
         shell: bash
         run: |
-          for package in "$RUNNER_TEMP"/packages/truvd-[a-z]*.tgz "$RUNNER_TEMP"/packages/truvd-[0-9]*.tgz; do
-            name=$(tar -xOzf "$package" package/package.json | jq -r '.name + "@" + .version')
-            if npm view "$name" version >/dev/null 2>&1; then
-              echo "$name is already published"
+          published() { npm view "$1" version --prefer-online 2>/dev/null | grep -q .; }
+          publish() {
+            if published "$2"; then
+              echo "$2 is already published"
             else
-              npm publish "$package" --access public --ignore-scripts --provenance
+              npm publish "$1" --access public --ignore-scripts --provenance
             fi
+          }
+          named() { tar -xOzf "$1" package/package.json | jq -r '.name + "@" + .version'; }
+
+          cd "$RUNNER_TEMP/packages"
+          for package in truvd-[a-z]*.tgz; do
+            publish "./$package" "$(named "$package")"
+          done
+          for package in truvd-[a-z]*.tgz; do
+            name=$(named "$package")
+            for try in {1..90}; do
+              published "$name" && continue 2
+              echo "npm does not show $name yet"
+              sleep 20
+            done
+            echo "::error::npm still does not show $name. Run this workflow again later to publish the launcher."
+            exit 1
+          done
+          for package in truvd-[0-9]*.tgz; do
+            publish "./$package" "$(named "$package")"
           done
