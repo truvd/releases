@@ -1,0 +1,36 @@
+name: Update Homebrew
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: homebrew
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: release
+      - name: Pin the latest published CLI archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" | python3 .github/update-homebrew.py
+          ruby -c Formula/truvd.rb
+          git diff --check
+          if git diff --quiet -- Formula/truvd.rb; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the Homebrew formula to the latest Truvd release" -- Formula/truvd.rb
+          # Keep master in sync only when it was at the same commit as release.
+          if [[ "$(git ls-remote origin refs/heads/master | cut -f1)" == "$(git rev-parse HEAD^)" ]]; then
+            git push --atomic origin HEAD:refs/heads/master HEAD:refs/heads/release
+          else
+            git push origin HEAD:refs/heads/release
+          fi
