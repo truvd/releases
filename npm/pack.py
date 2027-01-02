@@ -81,6 +81,6 @@ with TemporaryDirectory() as tmp:
         (main / file).write_bytes((source / file).read_bytes())
     (main / "truvd.cjs").chmod(0o755)
     (main / "LICENSE").write_bytes((source.parent / "LICENSE").read_bytes())
-    pack(main, name="truvd", description="Verify AI-generated code with local API, database and browser tests",
+    pack(main, name="truvd", description="Build faster, on your own or with AI. Verify your code in minutes and see the proof",
          keywords=["testing", "cli", "mcp", "api-testing", "end-to-end-testing"],
          engines={"node": ">=18"}, bin={"truvd": "truvd.cjs"}, optionalDependencies=optional)

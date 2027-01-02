@@ -1,6 +1,8 @@
 # Truvd
 
-Verify AI-generated code before you merge. Run YAML test plans locally and inspect API responses, database rows and screenshots.
+Build faster, on your own or with AI. Verify your code in minutes, not by hand, and see the proof.
+
+Describe what should happen in a short YAML plan. Truvd does it in your real app and shows every request, database row and screenshot.
 
 ## Try it
 
