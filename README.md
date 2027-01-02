@@ -13,6 +13,17 @@ brew install truvd/releases/truvd
 
 Run the tap command once. To update, run `brew update` followed by `brew upgrade truvd/releases/truvd`. If you previously installed with the script, check `which -a truvd` to see which copy your shell uses first.
 
+### npm
+
+Try it in an empty folder, without installing it. You need Node 18 or newer.
+
+```sh
+npx truvd project init --example
+npx truvd plan run first
+```
+
+To keep it, run `npm install -g truvd`, or `npm install -D truvd` for one project. To update, run `npm install -g truvd@latest`, or `npm install -D truvd@latest`.
+
 ### Install scripts
 
 Mac and Linux:
@@ -62,6 +73,8 @@ Browser steps and PDFs need a one-time download: `truvd browser install`. An age
 ## Remove
 
 For Homebrew, run `brew uninstall truvd/releases/truvd` and then `brew untap truvd/releases`.
+
+For npm, run `npm uninstall -g truvd`, or `npm uninstall truvd` in the project.
 
 For the install scripts, delete `~/.local/bin/truvd`, or `%LOCALAPPDATA%\Programs\truvd` on Windows. For the desktop app, delete Truvd from Applications, or the folder you unpacked. Your plans stay in the `truvd-plans` folder of each project.
 

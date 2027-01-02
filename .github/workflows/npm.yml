@@ -1,0 +1,55 @@
+name: Publish npm packages
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: npm-publish
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: release
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build from the latest verified CLI downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/assets"
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/assets/release.json"
+          tag=$(jq -r .tag_name "$RUNNER_TEMP/assets/release.json")
+          gh release download "$tag" -D "$RUNNER_TEMP/assets" -p '*.tar.gz' -p truvd-windows-amd64.zip -p checksums.txt
+          python3 npm/pack.py "$RUNNER_TEMP/assets" "$RUNNER_TEMP/packages"
+      - name: Smoke test Linux package
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/packages"
+          mkdir test && cd test
+          npm install --offline --ignore-scripts --no-audit --no-fund ../truvd-linux-x64-*.tgz ../truvd-[0-9]*.tgz
+          node_modules/.bin/truvd --version
+          node_modules/.bin/truvd project init --example
+          node_modules/.bin/truvd plan run first
+      - name: Publish native packages before the launcher
+        shell: bash
+        run: |
+          for package in "$RUNNER_TEMP"/packages/truvd-[a-z]*.tgz "$RUNNER_TEMP"/packages/truvd-[0-9]*.tgz; do
+            name=$(tar -xOzf "$package" package/package.json | jq -r '.name + "@" + .version')
+            if npm view "$name" version >/dev/null 2>&1; then
+              echo "$name is already published"
+            else
+              npm publish "$package" --access public --ignore-scripts --provenance
+            fi
+          done
