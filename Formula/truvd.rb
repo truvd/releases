@@ -1,27 +1,27 @@
 class Truvd < Formula
   desc "Run local test plans and review the evidence for each step"
   homepage "https://truvd.com/"
-  version "0.7.13"
+  version "0.7.14"
 
   on_macos do
     on_arm do
       url "https://github.com/truvd/releases/releases/download/v#{version}/truvd-mac-arm64.tar.gz"
-      sha256 "f72cf914245582319137a55f543f2ca2a0f8d1f5356636bd41e25c02a998af88"
+      sha256 "9109fd134ed1b344925a48539604e0996882c4c5d74824c8b80d78b94f479e54"
     end
     on_intel do
       url "https://github.com/truvd/releases/releases/download/v#{version}/truvd-mac-amd64.tar.gz"
-      sha256 "3afc7bd9cf692a07508904c341536bda3d046c50d7ccc2fee1c62771fd5b2427"
+      sha256 "188f45df2cd1c0dc0fc5eb335c567befd3dd6ca0beeae85ec1b14eb677eb4725"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/truvd/releases/releases/download/v#{version}/truvd-linux-arm64.tar.gz"
-      sha256 "c473a5df24faf518fbb2956e920cb69cc40fa25e5a5d3404238058a94390e320"
+      sha256 "dd173016b1707a727487aaad5103a6d2452f1ea56b423189232c855a54907e3e"
     end
     on_intel do
       url "https://github.com/truvd/releases/releases/download/v#{version}/truvd-linux-amd64.tar.gz"
-      sha256 "bc63614ca20dbea4853fe85da8061be03ffd4e22ced00b79b3f3206fb098431d"
+      sha256 "d7d1221ef92ea80c2d9077dfbc6b3d0c354d732225ce26df99b9a4ca534f85bf"
     end
   end
 
